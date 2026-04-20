@@ -1,0 +1,35 @@
+/* @tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-900 text-gray-100 antialiased font-sans;
+  }
+}
+body {
+  background-color: #111827; /* bg-gray-900 
+  color: #f3f4f6; /* text-gray-100 
+  font-family: sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.glass-panel {
+  @apply bg-white bg-opacity-10 backdrop-filter backdrop-blur-lg border border-white border-opacity-20 shadow-xl rounded-2xl;
+}
+
+.gradient-text {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-cyan-400;
+}
+
+.btn-primary {
+  @apply px-6 py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-semibold rounded-full shadow-lg hover:shadow-cyan-500/50 hover:-translate-y-1 transition-all duration-300;
+}
+
+.btn-secondary {
+  @apply px-6 py-3 bg-white bg-opacity-10 text-white font-semibold rounded-full hover:bg-opacity-20 transition-all duration-300 border border-white border-opacity-10;
+} 
+*/
+body {
+  background-color: black;
+  color: white;
+}

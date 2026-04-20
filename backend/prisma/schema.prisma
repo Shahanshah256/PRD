@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String?
+  role          Role           @default(USER)
+  firstName     String?
+  lastName      String?
+  avatarUrl     String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  scores        Score[]
+  subscription  Subscription?
+  winnings      Winner[]
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Score {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  value     Int
+  date      DateTime
+  course    String?
+  createdAt DateTime @default(now())
+
+  // Ensure user cannot have multiple scores on the same date
+  @@unique([userId, date])
+}
+
+model Subscription {
+  id                   String            @id @default(uuid())
+  userId               String            @unique
+  user                 User              @relation(fields: [userId], references: [id])
+  planType             PlanType
+  status               SubscriptionStatus
+  stripeSubscriptionId String?
+  startDate            DateTime
+  endDate              DateTime?
+  autoRenew            Boolean           @default(true)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+}
+
+enum PlanType {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+model Draw {
+  id               String       @id @default(uuid())
+  monthYear        String       // e.g., "04-2026"
+  totalPrizePool   Float
+  ranAt            DateTime     @default(now())
+  isRollover       Boolean      @default(false)
+  
+  winners          Winner[]
+  charityDonation  CharityDonation?
+}
+
+model Winner {
+  id                String       @id @default(uuid())
+  drawId            String
+  draw              Draw         @relation(fields: [drawId], references: [id])
+  userId            String
+  user              User         @relation(fields: [userId], references: [id])
+  prizeAmount       Float
+  prizeTier         Int          // 1st (40%), 2nd (35%), 3rd (25%)
+  isVerified        Boolean      @default(false)
+  proofUrl          String?
+  createdAt         DateTime     @default(now())
+}
+
+model Charity {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  website     String?
+  totalRaised Float    @default(0)
+  donations   CharityDonation[]
+}
+
+model CharityDonation {
+  id        String   @id @default(uuid())
+  amount    Float
+  drawId    String   @unique
+  draw      Draw     @relation(fields: [drawId], references: [id])
+  charityId String
+  charity   Charity  @relation(fields: [charityId], references: [id])
+  createdAt DateTime @default(now())
+}
